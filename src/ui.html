@@ -1,0 +1,207 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小狗助手 5.1 · 多模型对话</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/ui.css"><script defer src="/ui.js"></script></head>
+<body>
+<aside>
+<div class="brand"><img src="/mark.svg" alt="">小狗助手<button id="fold" class="icon" title="收起侧栏" data-i="side"></button></div>
+<button class="new" id="new" data-i="new">开启新对话</button>
+<button id="library" data-i="book">项目知识库</button><button id="office" data-i="file">日常办公</button><button id="memory" data-i="memo">长期记忆</button>
+<button id="jobopen" data-i="auto">任务中心</button><button id="hub" data-i="side">桌面与设置</button><label class="search" data-i="search"><input id="search" placeholder="搜索对话" aria-label="搜索对话" autocomplete="off"></label>
+<div class="snav"><select id="filter40" aria-label="历史范围"><option value="live">最近对话</option><option value="star">我的收藏</option><option value="archive">归档记录</option></select><button id="manage">管理</button></div><div id="threads"></div>
+<div class="bottom">
+<button id="agent" data-i="deep">Agent 接入</button><button id="check" data-i="cpu">本机模型</button><button id="theme" data-i="moon">深色模式</button>
+<button class="privacy" id="private" data-i="lock">本地保存 · 切至临时</button>
+</div></aside>
+<main>
+<header><button id="unfold" class="icon" title="展开侧栏" data-i="side"></button><button id="project" title="管理项目">日常对话</button><span id="chatTitle">新对话</span>
+<button id="compact" title="也可输入 /compact" hidden>压缩对话</button><button id="clear" class="icon" title="删除当前对话" data-i="delete" hidden></button>
+<button id="samples31">示例文件</button><button id="openOllama" title="前往 Ollama 下载、更新模型或调整设置">打开 Ollama</button><button class="local" id="local" title="管理文件、服务与任务分配" data-i="shield">模型中心</button></header>
+<div id="flow"><div id="conversation" class="column"></div></div>
+<div id="stage">
+<div id="mode40"><button id="normal" class="sel">日常</button><button id="smart">Agent</button></div><div id="hero"><img src="/mark.svg" alt=""><h1>今天想聊点什么？</h1></div>
+<div id="agentHint" hidden>描述任务，选择文件，核对处理计划后执行。结果保留为新副本。</div><div class="composer column" id="composer">
+<div id="summaryLine" hidden>后续使用已确认的摘要 <button id="undoCompact">撤销摘要</button></div><div id="filebar" hidden><button id="inspect" data-i="file" title="查看选段"></button><button id="remove" class="icon" title="移除材料" data-i="close"></button></div>
+<div id="mediaBar" hidden><label>起始秒 <input id="offset" type="number" value="0" min="0" max="86400"></label><select id="mode" aria-label="选择视频处理方式"><option value="auto">自动判断</option><option value="frames">只看画面</option><option value="both">画面和原声</option><option value="audio">只听原声</option></select><select id="duration" aria-label="录音范围"><option value="30">前 30 秒</option><option value="300">最长 5 分钟</option></select><label id="cacheRow" hidden><input type="checkbox" id="cache">项目缓存</label><span id="plan"></span></div><textarea id="q" rows="2" placeholder="发消息，或将文件拖到这里" aria-label="输入消息" autocomplete="off" spellcheck="false"></textarea>
+<div class="actions">
+<button id="auto" class="pill on" data-i="auto" title="根据任务选择合适的模型">自动选择</button>
+<button id="deep" class="pill" data-i="deep" title="调用分配给深入处理的模型">深入处理</button>
+<button class="pill" id="kbBtn" data-i="book" hidden>查知识库</button><button class="icon" id="mic" data-i="voice" title="口述输入，最长 30 秒"></button><button id="attach" class="icon" title="添加图片、文件、录音或视频" data-i="clip"></button>
+<button id="whole" class="pill" hidden>处理全片</button><button id="send" title="发送" data-i="send" disabled></button>
+</div></div>
+<div id="shortcuts"><button data-action="doc" data-i="file">读文档</button><button data-action="pic" data-i="image">看图表</button><button data-action="voice" data-i="voice">转写录音</button><button data-action="video" data-i="image">视频讲解</button></div>
+<div id="meter40"></div><div id="note" role="status" aria-live="polite"></div></div>
+<footer>内容由所选模型生成，请核对重要信息</footer>
+</main>
+<input type="file" hidden id="picker" accept=".docx,.pptx,.md,.csv,.tsv,.png,.jpg,.jpeg,.webp,.bmp,.pdf,.xlsx,.txt,.mp3,.wav,.m4a,.ogg,.aac,.flac,.mp4,.m4v,.mov,.webm">
+<dialog id="modal"><section><div class="dhead"><h2 id="dlgTitle">添加材料</h2><button id="dismiss" class="icon" title="关闭" data-i="close"></button></div>
+<div id="modelBox" hidden><div id="modelInfo"></div><p>上下文长度由 Ollama 的 Settings 控制。勾选思考模式后，支持思考的模型会先推理再回答。</p><label><input id="think" type="checkbox">思考模式</label><div class="officeRow"><button id="bench">轻量测速</button><button id="again"  class="primary">重新检查</button></div><p id="benchMsg"></p></div>
+<div id="fileBox"><div id="filename"></div>
+<div id="scope"><label id="wordRow">关键词<input id="word" maxlength="60" placeholder="填词自动定位，留空按范围读取"></label>
+<label id="nRow"><span id="nLabel">第几页</span><input type="number" id="page" min="1" value="1"></label>
+<label id="rRow">起始行<input type="number" id="row" min="1" value="1"></label>
+<label id="sRow">起始秒<input type="number" id="sec" min="0" value="0"></label>
+<label id="pRow"><input type="checkbox" id="picture">按图读这一页</label>
+<label id="aRow"><input type="checkbox" id="sound">读取原声</label>
+</div>
+<div id="desc"></div><div id="peek" hidden><strong id="range"></strong>
+<img id="thumb" alt="本次选取的画面" hidden><textarea id="source" rows="6" maxlength="4000" aria-label="待发送的材料" hidden></textarea></div>
+<div id="dmsg" role="status"></div><div class="dbtns"><button id="load">读取选段</button><button id="use" class="primary" disabled>加入对话</button></div>
+</div></section></dialog>
+<dialog id="vault"><section>
+<div class="dhead"><h2 id="vt">项目知识库</h2><button class="icon" id="vclose" data-i="close" title="关闭"></button></div>
+<div class="psel"><select id="projects" aria-label="选择项目"></select><button id="addProject" data-i="new">新建项目</button></div>
+<div id="tempInfo">日常对话只访问自己的历史。创建或选择一个项目后即可使用。</div>
+<div id="vbody" hidden>
+<div id="kb">
+<div class="vrow"><input type="search" id="query" placeholder="输入关键词，空格连接多个词" maxlength="80"><button id="find" class="primary">查原文</button></div>
+<div class="row40"><select id="how"><option value="smart">词组与近义词</option><option value="literal">精确关键词</option><option value="hybrid">混合检索</option><option value="semantic">向量语义</option></select><button id="versions">历史版本</button><button id="folderBtn">导入文件夹</button></div><input id="folder" type="file" webkitdirectory multiple hidden><div id="hits"></div>
+<div class="vrow"><b>本项目的资料</b><button id="import" data-i="file">导入资料</button></div>
+<div id="docs"></div><p>支持文字 PDF、Office、TXT、MD、CSV 和图片。重新选择可增量更新。图片由所选识字模型处理。</p>
+<input id="docfile" type="file" multiple accept=".txt,.md,.pdf,.docx,.xlsx,.pptx,.csv,.png,.jpg,.jpeg,.webp" hidden>
+</div>
+<div id="mem" hidden>
+<p>从本对话里你发出的文字归纳偏好。保存后，项目里的问答会沿用这份约定。</p>
+<textarea id="memo" rows="6" maxlength="600" placeholder="点击下方“从对话归纳”，查看和修改草稿"></textarea>
+<label class="consent"><input type="checkbox" id="approve">已核对内容，确认作为本项目记忆</label>
+<div class="vrow"><button id="derive" data-i="auto">从对话归纳</button><button id="readmemo" hidden>从文本导入</button><button id="forget">清除记忆</button><button id="remember" class="primary" disabled>确认保存</button></div>
+<input id="memfile" type="file" accept=".txt,.md" hidden>
+</div>
+<div class="vrow vswitch"><button id="switchtab">切换</button><button id="cacheClear">清理媒体缓存</button><button id="dropProject">移除项目</button></div>
+</div><div id="vmsg" role="status"></div>
+</section></dialog>
+<div id="drop" hidden>松开鼠标，选取材料</div><dialog id="choice"><section>
+<div class="dhead"><h2>选择聊天模型</h2><button class="icon" id="choiceClose" data-i="close" title="关闭"></button></div><div id="choices"></div><p id="choiceNote"></p><button id="manage5">按任务指定模型</button><button id="refreshList" class="primary">刷新列表</button>
+</section></dialog>
+<dialog id="askDialog"><section><h2 id="askTitle"></h2><input type="text" id="askText" maxlength="30" placeholder="项目名称"><div class="dbtns"><button id="askNo">取消</button><button id="askYes" class="primary">确认</button></div></section></dialog>
+<dialog id="summaryDialog"><section><h2>压缩当前对话</h2><p>检查目标、关键数字和待办。可以直接修改摘要，确认后在原对话继续提问。</p><textarea id="sumText" rows="7" maxlength="1200" aria-label="对话摘要"></textarea><div class="dbtns"><button id="cancelSum">取消</button><button id="useSum" class="primary">确认使用</button></div></section></dialog>
+<dialog id="desk"><section><div class="dhead"><h2>日常办公</h2><button id="deskClose" class="icon" title="关闭" data-i="close"></button></div>
+<div class="row40"><button id="work40">文件加工与批量处理</button><button id="long40">长录音与视频</button></div><div id="presets"></div>
+<div class="subhead">查找与计算</div><p>选 1 至 12 份文件，支持 DOCX、PPTX、PDF、TXT、MD、XLSX、CSV、TSV。点结果可带入聊天。</p>
+<input id="batchFiles" hidden type="file" multiple accept=".docx,.pptx,.xlsx,.csv,.tsv,.txt,.md,.pdf">
+<div class="vrow"><button class="primary" id="batchChoose">选择文件</button><input type="search" placeholder="查找原词，留空摘录" id="needle" maxlength="60"></div>
+<div id="batchList"></div><div class="officeRow"><button id="lookup">查原句</button><button id="statistics">统计首表</button><button id="compare">对比两版</button></div>
+<div id="officeMsg"></div><textarea rows="6" id="found" aria-label="查找结果" hidden readonly></textarea><div class="vrow" id="batchAct" hidden><button id="saveData">导出结果</button><button class="primary" id="adopt">加入对话</button></div>
+</section></dialog>
+<dialog id="export"><section><div class="dhead"><h2>导出草稿</h2><button class="icon" id="expClose" data-i="close" title="关闭"></button></div><p>可直接修改。表格用制表符分列，PPT 提纲用单独一行 --- 分页。</p><textarea id="outText" rows="8" maxlength="40000" aria-label="编辑导出内容"></textarea><div class="officeRow"><button id="saveDoc">Word</button><button id="saveXls">Excel</button><button id="savePpt">PowerPoint</button><button id="saveTxt">TXT</button></div><span id="expMsg"></span></section></dialog>
+<dialog id="agentBox"><section><div class="dhead"><h2>Agent 接入</h2><button class="icon" id="agentClose" data-i="close" title="关闭"></button></div><p>外部智能体通过 MCP 调用分配好的模型。接入后照常聊天，选取文件或使用项目资料时由你确认。</p><div class="subhead">一键接入</div><p>将下面这段要求交给对应的智能体，检查它提出的配置。</p><select id="agentSelect" aria-label="选择智能体"><option value="cn">Qoder CN</option><option value="qoder">Qoder</option><option value="codex">Codex</option></select><div class="original" id="agentText"></div><div class="officeRow"><button id="agentCopy">复制接入指令</button></div><div class="subhead">手动接入</div><p>复制配置后，在智能体的连接器设置中导入。</p><textarea id="agtSource" readonly aria-label="手动配置"></textarea><div class="officeRow"><button id="agtCopy">复制配置</button></div><p id="agentState"></p></section></dialog><dialog id="services"><section>
+ <div class="dhead"><h2>模型服务</h2><button class="icon" id="apiClose" data-i="close" title="关闭"></button></div>
+ <div class="rail"><select id="apiList" aria-label="已有服务"></select><button id="apiNew">添加服务</button><button id="apiLocal">接入本机服务</button></div>
+ <div class="grid31"><label>服务模板<select id="apiTpl"></select></label><label>服务名称<input id="apiName" maxlength="42" placeholder="自定义名称"></label></div>
+ <label>接口协议<select id="apiProto"><option value="chat">OpenAI Chat Completions</option><option value="responses">OpenAI Responses</option><option value="messages">Anthropic Messages</option><option value="asr">语音转写 · /audio/transcriptions</option><option value="speech">语音合成 · /audio/speech</option><option value="embed">向量检索 · /embeddings</option></select></label>
+<label id="apiVisBox"><input id="apiVis" type="checkbox">这个型号支持看图</label><label id="apiSpeakerBox" hidden>服务音色<input id="apiSpeaker" maxlength="80" placeholder="例如 alloy"></label><small id="protoTip5"></small>
+ <label>API 地址<input id="apiBase" autocomplete="off" spellcheck="false" placeholder="https://…/v1"></label>
+ <label>API 密钥<input id="apiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="仅在此处填写，使用当前 Windows 账户加密保存"></label>
+ <div class="rail"><button id="apiTest">测试连接</button><button id="apiModels">获取可用模型</button><select id="apiCatalog" aria-label="可用模型"><option value="">返回的型号</option></select></div>
+ <label>默认模型 ID<input id="apiModel" maxlength="180" placeholder="从上方选择，或填写账号支持的完整型号" spellcheck="false"></label>
+ <p id="apiResult" role="status"></p>
+ <div class="rail"><button id="apiDelete">移除服务</button><span style="flex:1"></span><button id="apiSave">保存服务</button><button class="primary" id="apiUse">保存并使用</button></div>
+</section></dialog>
+<dialog id="confirm31"><section>
+ <div class="dhead"><h2>确认这一次发送</h2></div><div id="dest31"></div>
+ <p>下方是将要发送的全部内容。服务可能保留数据并按用量收费。取消后保留输入。</p>
+ <div id="what31"></div><div class="rail"><button id="keep31">取消</button><button class="primary" id="go31">确认发送一次</button></div>
+</section></dialog>
+<dialog id="examples31"><section><div class="dhead"><h2>示例文件</h2><button class="icon" id="samplesClose" data-i="close" title="关闭"></button></div><p>从程序中另存一份示例，也可以直接使用自己的文件。</p><div class="rail"><select id="pickDemo"><option>Brief.pdf</option><option>Chart.png</option><option>Numbers.xlsx</option><option>Example.docx</option><option>Example.pptx</option><option>Note.wav</option><option>Clip.mp4</option></select><button class="primary" id="dSample">保存示例</button></div><p id="demoState"></p></section></dialog>
+<dialog id="panel40" class="wide40"><section>
+<div class="dhead"><h2>桌面与设置</h2><button class="icon" data-i="close" data-close></button></div>
+<nav class="row40 tabs40"><button data-place="quick">桌面快捷</button><button data-place="resources">运行资源</button><button data-place="billing">API 用量</button><button data-place="backup">本地备份</button><button data-place="speaker">声音</button></nav>
+<div id="quick" class="part40">
+<h3>按需调用</h3>
+<div class="grid40"><button id="clip40" data-i="copy">粘贴文字</button><button id="snip40" data-i="image">框选截图</button><button id="live40" data-i="voice">连续听写</button><button id="float40" data-i="side">打开小窗</button></div>
+<p>截图后按 Ctrl + V。选中文字按 Ctrl + C 后，点“粘贴文字”可选择翻译或润色。</p>
+<h3>全局快捷键与托盘</h3>
+<div class="row40">Ctrl + Alt + <input id="hot40" value="D" maxlength="1" aria-label="快捷键"> 打开小窗 <button class="primary" id="trayOn">本次启用</button><button id="trayOff">关闭托盘</button></div>
+<p>Ctrl + Alt + Q 复制选中文字，Ctrl + Alt + V 准备语音输入。小窗采用临时对话。启用后可从托盘右键结束。</p>
+<div class="row40"><button id="addVerb">添加文件右键菜单</button><button id="delVerb">移除文件右键菜单</button></div>
+</div>
+<div class="part40" id="resources" hidden><div class="row40"><select id="policy"><option value="office">办公</option><option value="eco">节电</option><option value="power">性能</option></select><button id="applyMode">应用到本次运行</button><button id="refreshLoad">刷新</button></div>
+<div id="numbers40"></div><p id="model40"></p><p id="space40"></p>
+<div class="row40"><button id="release40">停止队列并请求卸载</button><button id="evict40">清理本项目缓存</button></div>
+<p>电池供电时采用节电模式。内置引擎按次运行，Ollama 按需加载。关闭此面板后停止刷新资源。</p></div>
+<div class="part40" id="billing" hidden>
+<div class="row40"><select id="priceModel" aria-label="选择服务"></select><button id="favmodel">收藏或取消收藏</button></div>
+<div id="bills40"></div>
+<div class="grid40"><label>输入元 / 百万 Token<input type="number" id="priceIn" min="0"></label><label>输出元 / 百万 Token<input type="number" id="priceOut" min="0"></label></div>
+<div class="row40"><label>服务月预算（元）<input id="priceLimit" type="number" min="0"></label><button id="priceSave" class="primary">保存费率</button></div>
+<p>预算为 0 时关闭提醒。按服务返回的用量估算。缓存优惠、图像等费用以服务商账单为准。</p></div>
+<div class="part40" id="backup" hidden>
+<h3 id="backupTitle"></h3><p>备份本区聊天、当前文字快照和已确认记忆。附件原件、API 密钥、缓存和旧版快照留在原处。</p>
+<label>备份密码（至少 12 个字符）<input id="pass40" type="password" autocomplete="new-password" maxlength="128"></label><div class="row40"><button id="export40" class="primary">导出加密备份</button><button id="import40">从备份新建项目</button></div>
+<input id="restoreFile" type="file" accept=".dogbackup" hidden><p>请妥善保管密码。恢复时需要再次确认记忆，新项目保留当时的资料日期。</p>
+</div>
+<div class="part40" id="speaker" hidden>
+<p>聊天朗读跟随“模型中心”的回答朗读设置。未分配时使用 Windows 语音。下方可单独试用本机 Qwen3-TTS。</p>
+<label>本机 127.0.0.1 端口<input id="ttsPort" value="8000" type="number"></label>
+<label>模型<input id="ttsModel" value="Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice"></label>
+<label>音色<input id="ttsVoice" value="Vivian"></label>
+<textarea id="say40" rows="3" maxlength="3000" placeholder="要朗读的文字"></textarea><div class="row40"><button id="sayNow">朗读选文</button><audio id="sayPlayer" controls></audio></div>
+</div><div id="panelMsg" class="hint40"></div></section></dialog>
+<dialog id="threadDialog"><section><div class="dhead"><h2>管理对话</h2><button data-close data-i="close" class="icon"></button></div>
+<input id="nickname" placeholder="对话标题" maxlength="50"><input id="category" maxlength="24" placeholder="分类，例如 月报、读书笔记">
+<div class="row40"><label><input id="pin" type="checkbox"> 置顶</label><label><input id="star" type="checkbox"> 收藏</label><label><input id="arch" type="checkbox"> 归档</label></div>
+<div class="row40"><button id="md40">导出 MD</button><button id="doc40">Word</button><button id="pdf40">打印 / PDF</button><button id="remove40">删除</button><button id="change40" class="primary">完成</button></div></section></dialog>
+<dialog id="source40" class="wide40"><section><div class="dhead"><h2 id="srcHead"></h2><button data-close data-i="close" class="icon"></button></div><input id="searchSrc" type="search" placeholder="查找段落"><div id="sourceBody"></div><div id="srcFoot" class="row40"></div></section></dialog>
+<dialog id="workPanel" class="wide40"><section>
+<div class="dhead"><h2 id="workTitle">文件加工</h2><button data-close data-i="close" class="icon"></button></div>
+<div class="row40"><select id="op40">
+<option value="excel">Excel · 跨表统计与制图</option><option value="formula">Excel · 生成并核对公式</option><option value="edit">Word / PPT · 替换和排版</option><option value="table">PDF · 表格转 Excel</option><option value="merge">PDF · 合并</option><option value="extract">PDF · 选页</option><option value="rotate">PDF · 顺时针旋转 90°</option><option value="split">PDF · 每页拆分</option><option value="compress">PDF · 压缩内容流</option><option value="collect">提取正文</option><option value="summary">多文档 · 整理报告</option><option value="text">批量转 TXT</option><option value="print">批量转 PDF · 文本版</option><option value="organize">分类重命名 · ZIP 副本</option>
+</select><button id="pickWork" data-i="clip">选择文件</button></div>
+<input type="file" hidden multiple id="workFiles" accept=".docx,.pptx,.xlsx,.pdf,.md,.csv,.txt,.tsv">
+<p id="wfiles">每批 1–12 份，每份 20 MiB 以内，合计 40 MiB。</p>
+<div id="exc40"><div class="grid40"><input id="group40" placeholder="可选 · 分组列名，如 部门"><input id="value40" placeholder="数值列名，如 金额"></div>
+<div class="row40"><select id="chart40"><option value="bar">柱状图</option><option value="line">折线图</option><option value="scatter">散点图</option><option value="">仅表格</option></select><label><input type="checkbox" id="dedup40"> 同表去除重复行</label></div></div>
+<div class="row40" id="formula40" hidden><select id="func40"><option value="SUM">求和</option><option value="AVERAGE">平均</option><option value="MIN">最小值</option><option value="MAX">最大值</option><option value="COUNT">数值计数</option></select><input id="addr40" placeholder="工作表!C2:C100 或 C2:C100"></div><div id="ed40" hidden><div class="grid40"><input id="old40" placeholder="被替换的文字"><input id="page40" type="number" placeholder="PPT 页码，留空为全部"></div>
+<textarea id="new40" rows="3" placeholder="替换成什么"></textarea><div class="row40"><label><input id="style40" type="checkbox"> Word 统一排版</label><label><input id="template40" type="checkbox"> 批量填模板</label></div></div>
+<input id="range40" hidden placeholder="可留空，按每份文件页码，例如 1,3-5">
+<input id="prefix40" hidden placeholder="新名称前缀，例如 2026-12">
+<textarea id="task40" hidden rows="2" maxlength="500" placeholder="需要整理成什么样？"></textarea>
+<p id="explain40"></p><div class="row40"><button class="primary" id="runWork">运行并预览</button><button id="undoWork" hidden>撤销结果</button><button id="takeWork" hidden>带入对话</button><button id="keepWork" hidden>保存副本</button></div>
+<div class="hint40" id="workMsg"></div><pre id="diff40" hidden></pre></section></dialog>
+<dialog id="longPanel" class="wide40"><section><div class="dhead"><h2>完整转写与视频讲解</h2><button data-close data-i="close" class="icon"></button></div>
+<div class="row40"><button id="longPick" data-i="clip">选择录音或视频</button><select id="longMode"><option value="audio">只听原声</option><option value="both">画面和原声</option><option value="frames">只看画面</option></select></div>
+<input type="file" hidden id="longFile" accept=".mp4,.mov,.mkv,.webm,.m4v,.wav,.aac,.flac,.mp3,.m4a,.ogg"><p id="longLabel"></p>
+<textarea id="longTask" rows="3" maxlength="460" placeholder="留空仅转写。也可以说“整理会议决议、负责人和待办时间”。"></textarea>
+<div class="row40"><label><input id="noise" type="checkbox"> 降噪</label><label><input type="checkbox" id="lc"> 保存项目断点</label><label><input type="checkbox" id="dual40"> 中英字幕</label></div>
+<details><summary>定时开始与说话人区分</summary><label>开始时间，保持窗口开启<input type="datetime-local" id="when40"></label>
+<input id="speakerFolder" placeholder="选装 · 本地说话人模型文件夹"><p>填入含 segmentation.onnx 和 speaker.onnx 的可信本地目录。编号限当前 30 秒，跨段需复核。</p></details>
+<p>分段处理，每次 30 秒。原文件上限 4 GiB、8 小时。双语字幕使用分配的翻译模型。</p>
+<div class="row40"><button id="enqueue" class="primary">加入任务中心</button></div><div class="hint40" id="longMsg"></div></section></dialog>
+<dialog id="queuePanel" class="wide40"><section><div class="dhead"><h2>任务中心</h2><button data-close data-i="close" class="icon"></button></div>
+<div class="row40"><button id="queueWork">文件加工</button><button id="queueMedia">长录音与视频</button><button id="pause40">暂停队列</button><button id="wipeJobs">清除已结束</button></div>
+<p id="queueTip"></p><div id="jobs"></div><div id="joblog"></div></section></dialog>
+<dialog id="movie" class="wide40"><section><div class="dhead"><h2>逐段核对</h2><button data-close data-i="close" class="icon"></button></div><video id="mediaPlayer" controls></video><input type="search" id="findTime" placeholder="搜索转写或画面讲解，点击结果跳转"><div id="timeline"></div><div class="row40"><button id="txt40">保存 TXT</button><button id="sub40">保存 SRT</button><button id="tochat40">把结果带入对话</button></div></section></dialog>
+<dialog id="quickPanel"><section><div class="dhead"><h2 id="quickTitle">快捷输入</h2><button data-close data-i="close" class="icon"></button></div><textarea rows="6" maxlength="4000" id="quickText"></textarea><p id="quickMsg"></p><div class="row40"><button id="dictate">开始听写</button><button id="quickAdd">用作材料</button><button id="quickTrans">翻译</button><button id="quickPolish">润色</button><button id="return40" hidden>填回原窗口</button></div></section></dialog>
+<div id="paper40"></div>
+
+<dialog id="center5"><section>
+<div class="dhead"><h2>模型中心</h2><button class="icon" data-close data-i="close" title="关闭"></button></div>
+<div id="nav5"><button id="list5">已接入</button><button id="bind5">按任务分配</button><button id="more5">高级设置</button></div>
+<div id="listPane5">
+<div class="bar5" id="ollStatus"><strong id="ollCount">正在检查 Ollama</strong><button id="launch5">打开 Ollama</button><button class="primary" id="sync5">刷新模型</button></div>
+<p>在 Ollama 下载、更新或删除模型。回到这里刷新列表，助手会自动识别模型用途。</p>
+<div id="cards5"></div>
+<p>点“对话”指定当前聊天模型。图片、语音和检索用哪个模型，可在“按任务分配”单独选择。</p>
+</div>
+<div id="morePane5" hidden>
+<h3>接入其他模型</h3>
+<p>Ollama 的本地型号会自动出现。以下入口用于你另外准备的文件和服务。</p>
+<div class="ways5"><button id="file5"><b>本地文件</b><small>选择 GGUF · 内置引擎</small></button><button id="server5"><b>本机服务</b><small>其他本机推理服务</small></button><button id="cloud5"><b>云端 API</b><small>地址、密钥与型号</small></button></div>
+<div class="bar5"><strong>模型服务</strong><button id="apiOpen">管理已保存的服务</button></div>
+<label id="fileContext">内置引擎上下文（当前对话的 GGUF 文件）<select id="ctx"><option value="8192">8K · 办公</option><option value="16384">16K · 长文</option></select></label>
+<p>Ollama 模型的上下文在 Ollama 的 Settings 里调整。</p>
+</div>
+<div id="filePane5"<div id="filePane5" hidden>
+<h3>登记一个本地模型</h3>
+<p>选择可信的单文件 GGUF。保留文件原位置，发起任务时用内置 CPU 引擎读取。</p>
+<div class="two5"><label>显示名称<input id="fName5" maxlength="42" placeholder="例如　千问日常"></label><label>文件用途<select id="fType5"><option value="chat">对话 / 看图</option><option value="embed">向量检索</option></select></label></div>
+<label>主模型文件<div class="path5"><input id="fPath5" placeholder="在右侧选取，或粘贴完整路径"><button id="fPick5">选择文件</button></div></label>
+<label id="mm5">看图时添加匹配的视觉投影文件（mmproj）<div class="path5"><input id="fMm5" placeholder="文字模型留空"><button id="fVision5">选择投影</button></div></label>
+<p>请核对文件来源。登记时检查文件头和路径，首次回答时才验证模型能否运行。</p>
+<div class="bar5"><button id="notice5">引擎许可</button><button id="fSave5" class="primary">登记模型</button></div>
+</div>
+<div id="bindPane5" hidden><p>自动选择使用已识别的本地模型。选“沿用”会跟随对应任务。手动指定只影响当前对话。</p>
+<div id="roles5" class="two5"></div>
+<div class="bar5"><small>每次调用自定义接口都先预览。多段任务按次确认。</small><button id="apply5" class="primary">保存分配</button></div></div>
+<p id="msg5" role="status"></p>
+</section></dialog>
+<dialog id="licenses5"><section><div class="dhead"><h2>内置引擎许可</h2><button class="icon" data-close data-i="close"></button></div><pre id="terms5"></pre></section></dialog>
+</body></html>

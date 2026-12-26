@@ -1,18 +1,33 @@
 # 小狗助手 · Puppy Assistant
 
-在 Windows 上用一个聊天窗口处理文档、图表、录音和视频。小狗助手负责组织对话、检索资料和调用工具，模型可以来自 Ollama、本地 GGUF 文件或你自己配置的 API。
+**在一个窗口里使用本地模型，处理文档、录音和项目资料。** 小狗助手可以直接读取 GGUF 文件，也可以调用 Ollama、已有的本机服务或自选云端 API。日常在小狗助手里聊天，按需切换模型。
 
-**[下载 Windows x64 完整包](https://github.com/sezejmatthias-afk/puppy-assistant/releases/download/v5.1/Puppy-Assistant-5.1-Windows-x64.zip)**　 · 　[单独下载 Word 图文教程](https://github.com/sezejmatthias-afk/puppy-assistant/releases/download/v5.1/Puppy-Assistant-5.1-Guide-zh-CN.docx)　 · 　[版本说明和校验值](https://github.com/sezejmatthias-afk/puppy-assistant/releases/tag/v5.1)
+**[下载 Windows x64 完整包](https://github.com/sezejmatthias-afk/puppy-assistant/releases/download/v5.1-r1/Puppy-Assistant-5.1-Windows-x64.zip)**　·　[PDF · 78 页](docs/Guide-5.1-zh-CN.pdf)　·　[下载可编辑 Word](https://github.com/sezejmatthias-afk/puppy-assistant/releases/download/v5.1-r1/Puppy-Assistant-5.1-Guide-zh-CN.docx)　·　[全部部署工具与历版教程](docs/DEPLOYMENT.md)
 
-![小狗助手的聊天首页](assets/desktop.png)
+[安装与功能截图](docs/INSTALL.md)　·　[应用源码](src/)　·　[从源码构建](docs/BUILD.md)　·　[更新记录](CHANGELOG.md)　·　[下载与校验](https://github.com/sezejmatthias-afk/puppy-assistant/releases/tag/v5.1-r1)　·　[MIT](LICENSE)
 
-## 第一次使用
+![小狗助手首页，聊天框下方可选自动分配、深入处理和添加附件](assets/desktop.png)
 
-1. 下载完整包，在 Windows 中右键选择“全部解压”。打开里面的 Word 教程。
-2. 如果用 Ollama，按第 3–6 页从 [Ollama 官网](https://ollama.com/download/windows) 安装桌面版，先确定模型存放位置，再下载 `qwen3.5:4b-mtp-q4_K_M`。
-3. 双击解压后的 **小狗助手.exe**，点右上角“模型中心” → “刷新模型”。看到千问 4B 后关闭面板，在输入框发送第一句话。后续在小狗助手里聊天即可。
+## 第一次打开
 
-已有 GGUF 文件时，可用“模型中心” → “高级设置” → “本地文件”登记。使用其他推理程序或云端服务时，选择“本机服务”或“云端 API”。
+1. 下载完整包，右键选 **全部解压**。打开包内的 Word 或 PDF。客户端自带运行环境，界面使用 Edge 或 Chrome。
+2. 新电脑从第 3–6 页开始，在 [Ollama](https://ollama.com/download/windows) 选好存放位置，下载 `qwen3.5:4b-mtp-q4_K_M`。已有模型文件可直接看第 75–77 页。
+3. 双击 **小狗助手.exe**，在 **模型中心 → 已接入** 刷新模型。看到对应型号后关掉面板，发出第一条消息。基础使用到这里就完成了。
+
+| 你的需求 | 去哪里 |
+| --- | --- |
+| 直接使用客户端和练习文件 | [完整包](https://github.com/sezejmatthias-afk/puppy-assistant/releases/download/v5.1-r1/Puppy-Assistant-5.1-Windows-x64.zip)，内含两种格式的修订版教程 |
+| 自己选模型、单独下载 GGUF 或导入 Ollama | [手动部署](docs/INSTALL.md#手动部署本地模型)，第 75–78 页 |
+| 找早期双模型配置、X7Tools、旧版程序、缓存研究或测速表 | [按版本查找 65 份归档资料](docs/DEPLOYMENT.md) |
+| 读代码、运行自检或打包 | [应用入口](src/dog.py) · [界面](src/ui.js) · [构建工具](tools/) |
+
+## 看看工作界面
+
+| 给不同任务选择模型 | 核对视频画面和原声 |
+| --- | --- |
+| [![模型中心按任务分配](assets/routes.png)](assets/routes.png) | [![分析关键帧和原声](assets/bothOut.png)](assets/bothOut.png) |
+| **查 PDF，回到原文所在页** | **按项目查找资料与来源** |
+| [![PDF 页码与回答](assets/pdfOut.png)](assets/pdfOut.png) | [![从项目资料返回出处](assets/kbOut.png)](assets/kbOut.png) |
 
 ## 可以做什么
 
@@ -30,11 +45,9 @@
 
 ## 运行与数据
 
-- 面向 Windows x64，程序借助 Edge 或 Chrome 显示界面。教程按 Windows 11、32 GB 内存的联想小新 Pro 14 GT 编写。实际速度取决于模型、硬件和当前负载。
-- 完整包提供客户端和七份练习材料。模型权重另行下载。9B、录音转写和向量检索按需添加。录音使用 [Qwen3-ASR 的 Ollama 社区适配版](https://ollama.com/frozenlab/qwen3-asr:0.6b)。
-- 使用本地型号时，模型在电脑上运行。使用外部服务前，请核对接收地址、材料和费用。通过外部智能体返回的结果可能进入其云端会话。
-- 这是客户端与教程的发布仓库。第三方组件的许可说明随完整包提供。
+- 建议使用 64 位 Windows 和 Edge 或 Chrome。图文教程以 Windows 11、32 GB 内存的小新 Pro 14 GT 为例。先准备一个模型，9B、语音和向量检索按需扩展。
+- 程序包内置七份练习材料和本地 CPU 引擎。模型权重单独获取。语音示例采用 [Qwen3-ASR 的 Ollama 社区适配版](https://ollama.com/frozenlab/qwen3-asr:0.6b)。
+- 用户数据保存在本机。选择云端服务前核对接收地址、发送内容与用量。外部 Agent 收到的结果可能进入它的云端会话。
+- 反馈问题请在 [Issues](https://github.com/sezejmatthias-afk/puppy-assistant/issues) 写明程序版本、系统、模型、复现步骤和报错。公开截图前遮住密钥、个人路径和文件内容。
 
-## 反馈问题
-
-请在 [Issues](https://github.com/sezejmatthias-afk/puppy-assistant/issues) 里写明版本、Windows 版本、模型完整名称、操作步骤和提示文字。公开截图前请遮住密钥、个人路径与私人资料。
+自有代码采用 [MIT 许可证](LICENSE)。使用、修改及再发布时保留版权声明和许可文本。第三方组件沿用各自许可证，见完整包 `Notices` 与 [引擎许可](src/engine/)。
